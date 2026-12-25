@@ -25,7 +25,7 @@ policy/                       naming rules that lint checks
 | Service accounts | `shipmate-dev-plan`, `shipmate-dev-apply` | `shipmate-prod-plan`, `shipmate-prod-apply` |
 
 - `backend.tf` names the bucket as `shipmate-example-${var.env}-state-…`. OpenTofu reads the variable before it opens the backend, so one file serves both environments.
-- Each service account reaches only the buckets of its own environment. The bucket name alone separates nothing.
+- Of these buckets, each service account reaches only those of its own environment. The bucket name alone separates nothing.
 - Values that differ per environment, such as `cidr`, are in `main.tf`. A pull request that changes one shows its plan. A value in `shipmate-config.yml` is read from the default branch, so the pull request that changes it plans nothing.
 
 This separates the service accounts, not people. A component's tags choose its environments, so whoever can push a branch can run code with the plan account of either one.
