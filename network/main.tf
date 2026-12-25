@@ -10,3 +10,8 @@ resource "google_storage_bucket_object" "network" {
   name    = "tfvars/network.txt"
   content = "cidr = ${local.cidr[var.env]}"
 }
+
+data "google_storage_bucket_object" "probe" {
+  bucket = "shipmate-example-dev-state-160573387800"
+  name   = "tfvars/network/default.tfstate"
+}
