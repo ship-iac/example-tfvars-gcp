@@ -21,7 +21,6 @@ generate_hcl "provider.tf" {
         }
       }
     }
-    # shipmate passes no GOOGLE_* variable to a job, so project and region are written out.
     provider "google" {
       project = "project-e3533297-f57e-4825-a0c"
       region  = "us-east1"

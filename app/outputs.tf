@@ -1,4 +1,4 @@
-output "name" {
-  description = "Object that stands for the app."
-  value       = google_storage_bucket_object.app.name
+output "replicas" {
+  description = "Copies of the application that run."
+  value       = local.replicas[var.env]
 }

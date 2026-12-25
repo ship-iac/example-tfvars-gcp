@@ -53,7 +53,7 @@ jobs:
           TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/providers
         run: |
           mkdir "$TF_PLUGIN_CACHE_DIR"
-          for main in */main.tf; do
+          for main in $(git ls-files '*/main.tf'); do
             component=${main%/main.tf}
             printf 'terraform {\n  backend "local" {}\n}\n' > "$component/ci_override.tf"
             tofu -chdir="$component" init -input=false -lockfile=readonly >&2

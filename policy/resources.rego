@@ -39,7 +39,7 @@ got[cell] := [resource |
 deny contains msg if {
 	some cell in (object.keys(want) | object.keys(got))
 	planned := object.get(got, cell, [])
-	expected := [resource | resource := want[cell]]
+	expected := [object.get(want, cell, null)]
 	planned != expected
 	msg := sprintf("%s: plans %v, want %v", [cell, planned, expected])
 }

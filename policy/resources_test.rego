@@ -17,7 +17,6 @@ refused(plans) if count(resources.deny) == 1 with input as {"plans": plans}
 app := resources.want["dev/app"]
 
 test_listed_resources_pass if {
-	count(good) == 4
 	resources.deny == set() with input as {"plans": good}
 }
 
@@ -51,5 +50,9 @@ test_unlisted_component_is_refused if {
 }
 
 test_no_plans_is_refused if {
-	count(resources.deny) == 4 with input as {}
+	count(resources.deny) == count(resources.want) with input as {}
+}
+
+test_unlisted_component_without_resources_is_refused if {
+	refused(object.union(good, {"dev/extra": plan([])}))
 }
