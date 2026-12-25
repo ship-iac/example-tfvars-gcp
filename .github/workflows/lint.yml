@@ -37,7 +37,7 @@ jobs:
         run: tflint --recursive --config "$PWD/.tflint.hcl"
       - name: Policy tests
         if: ${{ !cancelled() }}
-        run: opa test policy
+        run: opa test --fail-on-empty policy
       - name: File names
         if: ${{ !cancelled() }}
         run: |
