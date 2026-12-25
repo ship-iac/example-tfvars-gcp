@@ -20,11 +20,11 @@ environments:
     identity: dev
     vars: {TF_VAR_env: dev}
 
-  # dev fully applies first.
+  # A bare `shipmate apply` finishes dev before it starts prod.
   prod:
     identity: prod
     vars: {TF_VAR_env: prod}
     needs: [dev]
 
-# Ends each plan comment that changes a component with the shipmate commands.
+# Adds the shipmate commands to plan comments.
 command_hints: true
