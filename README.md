@@ -10,7 +10,7 @@ The `lint` check runs on every pull request and needs no cloud login:
 | --- | --- |
 | `tofu fmt` | unformatted files |
 | [tflint](https://github.com/terraform-linters/tflint) | a missing `main.tf`, `variables.tf` or `outputs.tf`, a variable or output declared in another file, and a name that is not snake case |
-| [OPA](https://www.openpolicyagent.org/) | any OpenTofu file not named `main.tf`, `variables.tf`, `outputs.tf`, `backend.tf` or `provider.tf` |
+| [OPA](https://www.openpolicyagent.org/) | a `.tf` or `.tofu` file, or its `.json` form, not named `main.tf`, `variables.tf`, `outputs.tf`, `backend.tf` or `provider.tf` |
 
 [`.github/workflows/lint.yml`](.github/workflows/lint.yml) holds the commands, and [`policy/`](policy) the OPA rules with their tests.
 
