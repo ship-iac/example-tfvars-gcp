@@ -1,6 +1,50 @@
 # example-tfvars-gcp
 
-A sample repository for [shipmate](https://github.com/ship-iac/shipmate): the tfvars layout on Google Cloud. It has no components yet.
+[shipmate](https://github.com/ship-iac/shipmate) on Google Cloud with the tfvars layout: each component is written once and runs once per environment. [OpenTofu](https://opentofu.org/) builds it, [Terramate](https://terramate.io/) orders it, and shipmate plans and applies it from pull requests.
+
+| Component | Applies after | Creates in `dev` and in `prod` |
+| --- | --- | --- |
+| [`network`](network) | | one storage object that stands for a network |
+| [`app`](app) | `network` | one storage object that stands for an application |
+
+```
+.github/shipmate-config.yml   environments, service accounts, order
+root.tm.hcl                   generates backend.tf and provider.tf in each component
+network/  app/                main.tf, variables.tf and outputs.tf, written by hand
+policy/                       naming rules that lint checks
+```
+
+## One configuration, separate state
+
+[`.github/shipmate-config.yml`](.github/shipmate-config.yml) sets `TF_VAR_env` for each environment. Everything else follows from it:
+
+| | `dev` | `prod` |
+| --- | --- | --- |
+| State bucket | `shipmate-example-dev-state-…` | `shipmate-example-prod-state-…` |
+| Resource bucket | `shipmate-example-dev-…` | `shipmate-example-prod-…` |
+| Service accounts | `shipmate-dev-plan`, `shipmate-dev-apply` | `shipmate-prod-plan`, `shipmate-prod-apply` |
+
+- `backend.tf` names the bucket as `shipmate-example-${var.env}-state-…`. OpenTofu reads the variable before it opens the backend, so one file serves both environments.
+- Each service account reaches only the buckets of its own environment. The bucket name alone separates nothing.
+- Values that differ per environment, such as `cidr`, are in `main.tf`. A pull request that changes one shows its plan. A value in `shipmate-config.yml` is read from the default branch, so the pull request that changes it plans nothing.
+
+This separates the service accounts, not people. A component's tags choose its environments, so whoever can push a branch can run code with the plan account of either one.
+
+The setup of the buckets, accounts and logins is described in shipmate's [`docs/gcp.md`](https://github.com/ship-iac/shipmate/blob/main/docs/gcp.md).
+
+## Do not copy
+
+- **`@main` in the workflows.** This sample runs shipmate's newest code to test it on Google Cloud. Pin the full commit SHA of a release, as [`docs/getting-started.md`](https://github.com/ship-iac/shipmate/blob/main/docs/getting-started.md) shows.
+- **No required review.** One person maintains this sample. Require an approval in the branch rules, and `shipmate apply` waits for it too.
+
+## Change a component
+
+1. Edit `main.tf`, `variables.tf` or `outputs.tf`. For `backend.tf` and `provider.tf`, edit `root.tm.hcl` and run `terramate generate`.
+2. Open a pull request. shipmate comments the plan of each environment.
+3. Comment `shipmate apply`. `dev` finishes before `prod` starts.
+4. Merge when `shipmate / gate` is green.
+
+A new component or environment also needs its entry in [`policy/resources.rego`](policy/resources.rego), and a new environment its name in the plan loop of [`.github/workflows/lint.yml`](.github/workflows/lint.yml).
 
 ## Lint
 
@@ -10,7 +54,8 @@ The `lint` check runs on every pull request and needs no cloud login:
 | --- | --- |
 | `tofu fmt` | unformatted files |
 | [tflint](https://github.com/terraform-linters/tflint) | a missing `main.tf`, `variables.tf` or `outputs.tf`, a variable or output declared in another file, and a name that is not snake case |
-| [OPA](https://www.openpolicyagent.org/) | a `.tf` or `.tofu` file, or its `.json` form, not named `main.tf`, `variables.tf`, `outputs.tf`, `backend.tf` or `provider.tf` |
+| [OPA](https://www.openpolicyagent.org/), file names | a `.tf` or `.tofu` file, or its `.json` form, not named `main.tf`, `variables.tf`, `outputs.tf`, `backend.tf` or `provider.tf` |
+| OPA, planned resources | a plan of any component and environment that differs from the list in `policy/resources.rego` in type, bucket or name |
 
 [`.github/workflows/lint.yml`](.github/workflows/lint.yml) holds the commands, and [`policy/`](policy) the OPA rules with their tests.
 
