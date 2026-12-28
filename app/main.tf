@@ -1,7 +1,7 @@
 locals {
   replicas = {
-    dev  = 1
-    prod = 2
+    dev  = 2
+    prod = 3
   }
 }
 
