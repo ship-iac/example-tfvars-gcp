@@ -6,7 +6,7 @@ locals {
 }
 
 resource "google_storage_bucket_object" "network" {
-  bucket  = "shipmate-example-${var.env}-160573387800"
+  bucket  = "shipmate-example-${var.env}-${var.project_number}"
   name    = "tfvars/network.txt"
   content = "cidr = ${local.cidr[var.env]}"
 }

@@ -2,7 +2,7 @@
 
 terraform {
   backend "gcs" {
-    bucket = "shipmate-example-${var.env}-state-160573387800"
+    bucket = "shipmate-example-${var.env}-state-${var.project_number}"
     prefix = "tfvars/app"
   }
 }
