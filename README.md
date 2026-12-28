@@ -58,7 +58,11 @@ The setup of the buckets, accounts and logins is described in shipmate's [`docs/
 3. When the plans look right and `lint` is green, comment `shipmate apply`. `dev` finishes before `prod` starts.
 4. Merge when `shipmate / gate` is green too.
 
-A new component or environment also needs its entry in [`policy/resources.rego`](policy/resources.rego). A new environment also needs its name in the plan loop of [`.github/workflows/lint.yml`](.github/workflows/lint.yml), and the variables of its service accounts before its entry in `.github/shipmate-config.yml` is merged.
+A new component also needs its entries in [`policy/resources.rego`](policy/resources.rego). For a new environment:
+
+1. Create its buckets, service accounts and GitHub Environments, and set the variables of its service accounts.
+2. Merge its entry in `.github/shipmate-config.yml` on its own, because shipmate reads that file from the default branch.
+3. In one pull request, add its `env/` tag and values to each component, its name to the plan loop of [`.github/workflows/lint.yml`](.github/workflows/lint.yml), and its entries to `policy/resources.rego`.
 
 ## Lint
 
