@@ -16,7 +16,7 @@ policy/                       naming rules that lint checks
 
 ## One configuration, separate state
 
-[`.github/shipmate-config.yml`](.github/shipmate-config.yml) sets `TF_VAR_env` for each environment. Everything else follows from it:
+[`.github/shipmate-config.yml`](.github/shipmate-config.yml) sets `TF_VAR_env` for each environment. The names of the buckets follow from it, and the service accounts are set beside it:
 
 | | `dev` | `prod` |
 | --- | --- | --- |
@@ -32,6 +32,20 @@ This separates the service accounts, not people. A component's tags choose its e
 
 The setup of the buckets, accounts and logins is described in shipmate's [`docs/gcp.md`](https://github.com/ship-iac/shipmate/blob/main/docs/gcp.md).
 
+## GitHub variables
+
+[`.github/shipmate-config.yml`](.github/shipmate-config.yml) reads every id from a repository variable and passes the first two to the components. When one is missing, every run stops.
+
+| Variable | Value |
+| --- | --- |
+| `GCP_PROJECT_ID` | the project's id |
+| `GCP_PROJECT_NUMBER` | the project's number, which also ends the name of every bucket |
+| `GCP_PROVIDER` | `projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>` |
+| `GCP_DEV_PLAN`, `GCP_DEV_APPLY`, `GCP_PROD_PLAN`, `GCP_PROD_APPLY` | the address of that service account |
+
+- A change to a variable takes effect on the next run, without a pull request. After a change to the first two, plan each open pull request again.
+- The ids are not secret: Actions logs and plan comments can show them.
+
 ## Do not copy
 
 - **`@main` in the workflows.** This sample runs shipmate's newest code to test it on Google Cloud. Pin the full commit SHA of a release, as [`docs/getting-started.md`](https://github.com/ship-iac/shipmate/blob/main/docs/getting-started.md) shows.
@@ -44,7 +58,7 @@ The setup of the buckets, accounts and logins is described in shipmate's [`docs/
 3. When the plans look right and `lint` is green, comment `shipmate apply`. `dev` finishes before `prod` starts.
 4. Merge when `shipmate / gate` is green too.
 
-A new component or environment also needs its entry in [`policy/resources.rego`](policy/resources.rego), and a new environment its name in the plan loop of [`.github/workflows/lint.yml`](.github/workflows/lint.yml).
+A new component or environment also needs its entry in [`policy/resources.rego`](policy/resources.rego). A new environment also needs its name in the plan loop of [`.github/workflows/lint.yml`](.github/workflows/lint.yml), and the variables of its service accounts before its entry in `.github/shipmate-config.yml` is merged.
 
 ## Lint
 
