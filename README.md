@@ -24,7 +24,7 @@ policy/                       naming rules that lint checks
 | Resource bucket | `shipmate-example-dev-…` | `shipmate-example-prod-…` |
 | Service accounts | `shipmate-dev-plan`, `shipmate-dev-apply` | `shipmate-prod-plan`, `shipmate-prod-apply` |
 
-- `backend.tf` names the bucket as `shipmate-example-${var.env}-state-…`. OpenTofu reads the variable before it opens the backend, so one file serves both environments.
+- `backend.tf` names the bucket as `shipmate-example-${var.env}-state-${var.project_number}`. OpenTofu reads both variables before it opens the backend, so one file serves both environments.
 - Of these buckets, each service account reaches only those of its own environment. The bucket name alone separates nothing.
 - Values that differ per environment, such as `cidr`, are in `main.tf`. A pull request that changes one shows its plan. A value in `shipmate-config.yml` is read from the default branch, so the pull request that changes it plans nothing.
 
@@ -43,7 +43,8 @@ The setup of the buckets, accounts and logins is described in shipmate's [`docs/
 | `GCP_PROVIDER` | `projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>` |
 | `GCP_DEV_PLAN`, `GCP_DEV_APPLY`, `GCP_PROD_PLAN`, `GCP_PROD_APPLY` | the address of that service account |
 
-- A change to a variable takes effect on the next run, without a pull request. After a change to the first two, plan each open pull request again.
+- A change to a variable takes effect on the next run, without a pull request.
+- Do not change the first two on their own. The number names the state buckets: with another one, every component starts from an empty state and plans to create what already exists. Move the state first, and then plan each open pull request again.
 - The ids are not secret: Actions logs and plan comments can show them.
 
 ## Do not copy
@@ -61,7 +62,7 @@ The setup of the buckets, accounts and logins is described in shipmate's [`docs/
 A new component declares `env`, `project_id` and `project_number`, and needs its entries in [`policy/resources.rego`](policy/resources.rego). For a new environment:
 
 1. Create its buckets, service accounts and GitHub Environments, and set the variables of its service accounts.
-2. Merge its entry in `.github/shipmate-config.yml` on its own, because shipmate reads that file from the default branch. Give it the same `TF_VAR_project_id` and `TF_VAR_project_number` as `dev`.
+2. Merge its entries under `identities` and `environments` in `.github/shipmate-config.yml` on their own, because shipmate reads that file from the default branch. Give the environment the same `TF_VAR_project_id` and `TF_VAR_project_number` as `dev`.
 3. In one pull request, add its `env/` tag and values to each component, its name to the plan loop of [`.github/workflows/lint.yml`](.github/workflows/lint.yml), and its entries to `policy/resources.rego`.
 
 ## Lint
